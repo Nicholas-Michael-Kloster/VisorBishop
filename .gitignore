@@ -6,3 +6,6 @@ bin/
 scripts/corpus.json
 scripts/cross-platform.json
 scripts/visorlog.db
+
+__pycache__/
+*.pyc
