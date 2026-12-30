@@ -138,7 +138,7 @@ func WriteText(w io.Writer, reports []HostReport) {
 		fmt.Fprintf(w, "CRITICAL + HIGH FINDINGS (%d)\n", len(criticalReports))
 		fmt.Fprintln(w, strings.Repeat("=", 70))
 		for _, r := range criticalReports {
-			fmt.Fprintf(w, "[%s] %s — %s v%s\n",
+			fmt.Fprintf(w, "[%s] %s - %s v%s\n",
 				strings.ToUpper(string(r.Platform.Severity)),
 				r.Target,
 				r.Platform.Platform,
@@ -152,7 +152,7 @@ func WriteText(w io.Writer, reports []HostReport) {
 			}
 			for _, s := range r.ShadowFindings {
 				if s.Unauth {
-					fmt.Fprintf(w, "    shadow: %s on :%d — %s\n", s.Service, s.Port, s.Confirmed)
+					fmt.Fprintf(w, "    shadow: %s on :%d - %s\n", s.Service, s.Port, s.Confirmed)
 				}
 			}
 			fmt.Fprintln(w)

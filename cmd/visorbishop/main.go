@@ -1,4 +1,4 @@
-// VisorBishop — meta-fingerprinter for the AI observability tier.
+// VisorBishop - meta-fingerprinter for the AI observability tier.
 //
 // Walks a list of HTTP(S) targets, identifies which observability platform
 // each one runs (Phoenix, Langfuse, Helicone, LangSmith, Lunary, OpenLIT,
@@ -13,6 +13,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"net/http"
 	"os"
 	"strings"
 	"sync"
@@ -85,7 +86,7 @@ func main() {
 	}
 
 	if !*quiet {
-		fmt.Fprintf(os.Stderr, "VisorBishop %s — %d targets, concurrency=%d, timeout=%s\n",
+		fmt.Fprintf(os.Stderr, "VisorBishop %s - %d targets, concurrency=%d, timeout=%s\n",
 			Version, len(targets), *concurrency, *timeout)
 		if *ipShadow || *ipShadowAll {
 			fmt.Fprintf(os.Stderr, "IP-direct-shadow enabled (%d ports per host)\n", len(probe.ShadowPorts))
@@ -109,7 +110,7 @@ func main() {
 			reports[i] = probeTarget(ctx, client, t, probers, *timeout, *ipShadow, *ipShadowAll)
 			if !*quiet && reports[i].Platform.Confirmed {
 				sev := reports[i].Platform.Severity
-				fmt.Fprintf(os.Stderr, "  [%s] %s — %s v%s\n",
+				fmt.Fprintf(os.Stderr, "  [%s] %s - %s v%s\n",
 					string(sev), t.URL, reports[i].Platform.Platform, reports[i].Platform.Version)
 			}
 		}(i, t)
@@ -221,11 +222,13 @@ func parseTargetLine(line string) targetRef {
 	return t
 }
 
-func probeTarget(ctx context.Context, client interface{}, t targetRef, probers []fingerprint.Prober, timeout time.Duration, ipShadow, ipShadowAll bool) output.HostReport {
+func probeTarget(ctx context.Context, httpClient *http.Client, t targetRef, probers []fingerprint.Prober, timeout time.Duration, ipShadow, ipShadowAll bool) output.HostReport {
 	r := output.HostReport{Target: t.URL}
+	if httpClient == nil {
+		httpClient = probe.NewClient(timeout)
+	}
 
 	// Probe each platform until one confirms
-	httpClient := probe.NewClient(timeout)
 	for _, p := range probers {
 		pctx, cancel := context.WithTimeout(ctx, timeout*3)
 		f := p.Probe(pctx, httpClient, t.URL, t.Hostname)

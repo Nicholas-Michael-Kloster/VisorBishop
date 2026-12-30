@@ -30,7 +30,7 @@ type ShadowPort struct {
 // and MinIO API (9000). The NATS choice is grounded in the 2026-05-09
 // prior NATS JetStream finding (open NATS JetStream ledger + AI pipeline).
 //
-// Iter-3 (2026-05-11) adds the AI-stack ML pipeline ports — MLflow UI
+// Iter-3 (2026-05-11) adds the AI-stack ML pipeline ports: MLflow UI
 // (5000), Streamlit (8501), Gradio (7860), Qdrant (6333), Milvus
 // (19530), and ChromaDB v1/v2 (8000). These ports are aligned with
 // the operator class we're surveying (people running AI observability
@@ -79,7 +79,7 @@ type ShadowFinding struct {
 }
 
 // ShadowScan runs the IP-direct-shadow port sweep for one IP, probing all
-// 15 ports concurrently. Returns one ShadowFinding per port that was open
+// 27 ports concurrently. Returns one ShadowFinding per port that was open
 // + meaningfully probed.
 func ShadowScan(ctx context.Context, ip string, timeout time.Duration) []ShadowFinding {
 	results := make([]ShadowFinding, len(ShadowPorts))
